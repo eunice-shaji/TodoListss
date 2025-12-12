@@ -1,0 +1,102 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using TodoList.Models
+
+<h1>📝 Interactive To-Do List</h1>
+
+<div class="add-task">
+    <input type="text"
+           placeholder="Enter a new task..."
+           @bind="newTaskTitle"
+           @bind:event="oninput" />
+
+    <button @onclick="AddTask">
+        Add Task
+    </button>
+</div>
+
+@if (tasks.Count == 0)
+{
+    <p class="empty">No tasks yet. Add one above 👆</p>
+}
+else
+{
+    <ul class="task-list">
+        @foreach (var task in tasks)
+        {
+            <li class="task-item">
+                <input type="checkbox" @bind="task.IsDone" />
+
+                <span class="@(task.IsDone ? "done" : "")">
+                    @task.Title
+                </span>
+
+                <button class="delete"
+                        @onclick="() => RemoveTask(task)">
+                    ❌
+                </button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string newTaskTitle = string.Empty;
+    private List<TodoItem> tasks = new();
+
+    private void AddTask()
+    {
+        if (!string.IsNullOrWhiteSpace(newTaskTitle))
+        {
+            tasks.Add(new TodoItem
+            {
+                Title = newTaskTitle,
+                IsDone = false
+            });
+
+            newTaskTitle = string.Empty;
+        }
+    }
+
+    private void RemoveTask(TodoItem task)
+    {
+        tasks.Remove(task);
+    }
+}
+
+<style>
+    .add-task {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .task-list {
+        list-style: none;
+        padding: 0;
+        max-width: 400px;
+    }
+
+    .task-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .done {
+        text-decoration: line-through;
+        color: gray;
+    }
+
+    .delete {
+        background-color: #ffdddd;
+        border: none;
+        cursor: pointer;
+    }
+
+    .empty {
+        color: gray;
+        font-style: italic;
+    }
+</style>
